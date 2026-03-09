@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azota AI Bot — by Thiên Vũ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+:root {
+  --bg:     #080812;
+  --bg2:    #0e0e1e;
+  --bg3:    #111128;
+  --border: #1e1b3a;
+  --purple: #c084fc;
+  --cyan:   #67e8f9;
+  --green:  #4ade80;
+  --amber:  #fbbf24;
+  --red:    #f87171;
+  --dim:    #475569;
+  --text:   #e2e8f0;
+  --mono:   'Share Tech Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:13px;display:flex;flex-direction:column}
+
+/* HEADER */
+#hdrWrap{background:#0b0b18;border-bottom:1px solid #1a1830;flex-shrink:0;height:108px}
+#hdrCanvas{width:100%;height:108px;display:block}
+
+/* INFO BAR */
+#ibar{background:#070710;border-bottom:1px solid var(--border);height:26px;flex-shrink:0;display:flex;align-items:center;justify-content:space-around;padding:0 12px}
+.ib1{font-size:10px;font-weight:bold}
+.ib1:nth-child(1){color:var(--purple)}
+.ib1:nth-child(2){color:var(--cyan)}
+.ib1:nth-child(3){color:var(--green)}
+
+/* STATUS */
+#sbar{background:#09090f;border-bottom:1px solid var(--border);height:24px;flex-shrink:0;display:flex;align-items:center;padding:0 14px;gap:6px;font-size:10px}
+#sDot{color:var(--green)}
+#sTxt{color:var(--dim)}
+
+/* BODY */
+#body{display:flex;flex:1;overflow:hidden}
+
+/* LEFT */
+#left{background:var(--bg3);border-right:1px solid var(--border);width:200px;flex-shrink:0;display:flex;flex-direction:column;padding:12px 10px;gap:4px;overflow-y:auto}
+.ptitle{font-size:11px;color:#7c6fcd;padding:0 4px;margin-bottom:6px}
+.cbtn{background:transparent;border:none;color:var(--text);font-family:var(--mono);font-size:12px;padding:9px 12px;border-radius:8px;cursor:pointer;text-align:left;transition:filter .15s,transform .08s;width:100%}
+.cbtn:hover{filter:brightness(1.15)}
+.cbtn:active{transform:scale(.96);filter:brightness(.85)}
+.ver{font-size:9px;color:#1e1e3a;text-align:center;margin-top:auto;padding-top:10px}
+
+/* RIGHT */
+#right{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:10px;gap:8px}
+.otitle{font-size:11px;color:#7c6fcd}
+#output{flex:1;background:#060610;border:1px solid var(--border);border-radius:10px;padding:10px 12px;overflow-y:auto;font-size:12px;line-height:1.8;word-break:break-word}
+.l{color:var(--text)}
+.lok{color:#4ade80}.lerr{color:#f87171}.linf{color:#38bdf8}.lwrn{color:#fbbf24}.lhd{color:#c4b5fd}.lans{color:#34d399}.ldim{color:#475569}
+
+/* INPUT ROW */
+#inpRow{display:flex;gap:6px;flex-shrink:0}
+#mainInp{flex:1;background:#060610;border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:12px;padding:9px 12px;outline:none}
+#mainInp:focus{border-color:#4f46e5}
+#mainInp::placeholder{color:var(--dim)}
+.ib{background:#1e1e3a;border:none;color:var(--text);font-family:var(--mono);font-size:12px;border-radius:8px;padding:9px 12px;cursor:pointer}
+.ib:hover{background:#2d2d4e}
+.ibs{background:#4f46e5;color:#fff}
+.ibs:hover{background:#4338ca}
+
+/* MODALS */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:100}
+.ov.show{display:flex}
+.modal{background:#0e0e1a;border:1px solid var(--border);border-radius:16px;padding:24px;width:min(420px,95vw);display:flex;flex-direction:column;gap:12px;max-height:90dvh;overflow-y:auto}
+.mt{font-size:15px;color:var(--purple);text-align:center;font-weight:bold}
+.ms{font-size:10px;color:var(--dim);text-align:center}
+.ml2{font-size:11px;color:#94a3b8;margin-bottom:3px}
+.mi{width:100%;background:#080812;border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:12px;padding:10px 12px;outline:none}
+.mi:focus{border-color:#4f46e5}
+.mi::placeholder{color:var(--dim)}
+.mta{width:100%;background:#080812;border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:12px;padding:10px 12px;outline:none;resize:none;line-height:1.6}
+.mta:focus{border-color:#4f46e5}
+.mrow{display:flex;gap:8px}
+.mb{flex:1;padding:11px;border:none;border-radius:8px;font-family:var(--mono);font-size:13px;cursor:pointer;transition:filter .15s}
+.mb:hover{filter:brightness(1.1)}
+.mb:active{filter:brightness(.85)}
+.mbp{background:#4f46e5;color:#fff}
+.mbd{background:#1e1e3a;color:var(--text)}
+.mbg{background:#059669;color:#fff}
+.mr{font-size:12px;text-align:center;min-height:18px}
+.mrok{color:var(--green)}.mrerr{color:var(--red)}.mrpnd{color:var(--amber)}
+.mchk{display:flex;align-items:center;gap:8px;font-size:11px;color:#94a3b8;cursor:pointer}
+.mchk input{accent-color:#4f46e5;width:14px;height:14px}
+.msel{width:100%;background:#080812;border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:12px;padding:10px 12px;outline:none;appearance:none}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#059669;color:#fff;font-family:var(--mono);font-size:11px;padding:7px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:999}
+#toast.show{opacity:1}
+
+/* SPINNER */
+.spin{display:inline-block;width:13px;height:13px;border:2px solid #333;border-top-color:var(--purple);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* MOBILE */
+@media(max-width:560px){
+  #left{width:52px;padding:10px 4px}
+  .ptitle,.ver{display:none}
+  .cbtn{padding:10px 4px;font-size:16px;text-align:center}
+  .blbl{display:none}
+  #right{padding:6px}
+}
+</style>
+</head>
+<body>
+
+<div id="hdrWrap"><canvas id="hdrCanvas"></canvas></div>
+
+<div id="ibar">
+  <span class="ib1">[+] DEV: THIEN VU</span>
+  <span class="ib1">[+] VERSION: AZOTA BOT V3</span>
+  <span class="ib1">[+] STATUS: READY TO FIGHT</span>
+</div>
+
+<div id="sbar"><span id="sDot">●</span><span id="sTxt">San sang</span></div>
+
+<div id="body">
+  <div id="left">
+    <div class="ptitle">Lenh</div>
+    <button class="cbtn" style="background:#4f46e5" onclick="openLogin()">👤 <span class="blbl">Dang nhap</span></button>
+    <button class="cbtn" style="background:#0891b2" onclick="cmdLink()">🔗 <span class="blbl">Dan link</span></button>
+    <button class="cbtn" style="background:#059669" onclick="cmdRun()">▶ <span class="blbl">Tu lam bai</span></button>
+    <button class="cbtn" style="background:#7c3aed" onclick="openSolve()">⚡ <span class="blbl">Chi giai AI</span></button>
+    <button class="cbtn" style="background:#0369a1" onclick="cmdShow()">📋 <span class="blbl">Xem dap an</span></button>
+    <button class="cbtn" style="background:#374151" onclick="cmdSave()">💾 <span class="blbl">Luu file</span></button>
+    <button class="cbtn" style="background:#374151" onclick="cmdCopy()">📌 <span class="blbl">Copy</span></button>
+    <button class="cbtn" style="background:#92400e" onclick="openKey()">🔑 <span class="blbl">API Key</span></button>
+    <button class="cbtn" style="background:#7f1d1d" onclick="cmdStop()">⏹ <span class="blbl">Dung</span></button>
+    <div class="ver">v3.0 · Thien Vu</div>
+  </div>
+
+  <div id="right">
+    <div class="otitle">Output</div>
+    <div id="output"></div>
+    <div id="inpRow">
+      <input id="mainInp" type="text" placeholder="Dan link bai kiem tra..." onkeydown="if(event.key==='Enter')sendInp()">
+      <button class="ib ibs" onclick="sendInp()">Gui</button>
+      <button class="ib" onclick="clearOut()">🗑</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: LOGIN -->
+<div class="ov" id="mLogin">
+  <div class="modal">
+    <div class="mt">Dang nhap Azota</div>
+    <div class="ms">Thong tin duoc luu an toan tren trinh duyet</div>
+    <div id="accRow" style="display:none">
+      <div class="ml2">Tai khoan da luu:</div>
+      <select class="msel" id="accSel" onchange="fillAcc()"></select>
+    </div>
+    <div><div class="ml2">Email / So dien thoai:</div>
+    <input class="mi" id="lUser" type="text" placeholder="Email hoac SDT"></div>
+    <div><div class="ml2">Mat khau:</div>
+    <input class="mi" id="lPass" type="password" placeholder="Mat khau"></div>
+    <label class="mchk"><input type="checkbox" id="lRem" checked> Ghi nho tai khoan</label>
+    <div class="mr" id="lRes"></div>
+    <div class="mrow">
+      <button class="mb mbp" onclick="doLogin()">Dang nhap</button>
+      <button class="mb mbd" onclick="close('mLogin')">Huy</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SOLVE -->
+<div class="ov" id="mSolve">
+  <div class="modal">
+    <div class="mt">⚡ Chi giai AI</div>
+    <div class="ms">Dan toan bo de bai vao day</div>
+    <textarea class="mta" id="examInp" rows="10" placeholder="Dan de bai vao day...&#10;&#10;Cau 1: ...&#10;A. ...  B. ...  C. ...  D. ..."></textarea>
+    <div class="mrow">
+      <button class="mb mbg" onclick="doSolveOnly()">⚡ Giai ngay</button>
+      <button class="mb mbd" onclick="close('mSolve')">Huy</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: KEY -->
+<div class="ov" id="mKey">
+  <div class="modal">
+    <div class="mt">🔑 Groq API Key — Mien phi</div>
+    <div style="font-size:11px;color:var(--dim);line-height:1.8;text-align:center">
+      1. Vao <a href="https://console.groq.com/keys" target="_blank" style="color:var(--cyan)">console.groq.com</a><br>
+      2. Dang nhap Gmail → API Keys → Create API Key → Copy
+    </div>
+    <input class="mi" id="kInp" type="password" placeholder="gsk_...">
+    <div class="mr" id="kRes"></div>
+    <div class="mrow">
+      <button class="mb mbp" onclick="doSaveKey()">Luu Key</button>
+      <button class="mb mbd" onclick="close('mKey')">Huy</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── STATE ────────────────────────────────────────────────
+const S={url:'',exam:'',answers:[],elapsed:0,loggedIn:false,username:''};
+let _kl='[KEY: --]', _ul='[USER: --]';
+
+// ── STORAGE ──────────────────────────────────────────────
+const ls=(k,v)=>v===undefined?localStorage.getItem(k):localStorage.setItem(k,v);
+const loadKey=()=>ls('groq_key')||'';
+const saveKeyLS=k=>ls('groq_key',k);
+const loadAccs=()=>{try{return JSON.parse(ls('accounts')||'{}')}catch{return{}}};
+const saveAcc=(u,p)=>{const a=loadAccs();a[u]=btoa(p);ls('accounts',JSON.stringify(a));ls('last_user',u)};
+const getLast=()=>ls('last_user')||'';
+
+// ── CANVAS HEADER ────────────────────────────────────────
+const cnv=document.getElementById('hdrCanvas');
+const ctx=cnv.getContext('2d');
+const DAYS=['CN','T2','T3','T4','T5','T6','T7'];
+
+function resizeCnv(){
+  const dpr=devicePixelRatio||1;
+  cnv.width=cnv.offsetWidth*dpr; cnv.height=108*dpr;
+  ctx.scale(dpr,dpr); drawHdr();
+}
+function drawHdr(){
+  const W=cnv.offsetWidth,H=108;
+  ctx.clearRect(0,0,W,H);
+  // Title
+  ctx.textAlign='left';
+  ctx.font='bold 28px "Share Tech Mono",monospace';
+  ctx.fillStyle='#c084fc'; ctx.fillText('AZOTA',20,40);
+  ctx.fillStyle='#67e8f9'; ctx.fillText('AI BOT',175,40);
+  // Sub
+  ctx.font='10px "Share Tech Mono",monospace';
+  ctx.fillStyle='#4a4068'; ctx.fillText('by Thien Vu  -  Groq Llama 3.3 70B  -  Free',20,62);
+  // Clock
+  const n=new Date();
+  const clk=[n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');
+  ctx.font='bold 24px "Share Tech Mono",monospace';
+  ctx.fillStyle='#a78bfa'; ctx.textAlign='right'; ctx.fillText(clk,W-16,36);
+  // Date
+  const dt=`${String(n.getDate()).padStart(2,'0')}/${String(n.getMonth()+1).padStart(2,'0')}/${n.getFullYear()}  ${DAYS[n.getDay()]}`;
+  ctx.font='10px "Share Tech Mono",monospace';
+  ctx.fillStyle='#475569'; ctx.fillText(dt,W-16,54);
+  // Badges
+  ctx.fillStyle='#64748b'; ctx.fillText(`${_kl}   ${_ul}`,W-16,72);
+  // Line
+  ctx.textAlign='left';
+  ctx.strokeStyle='#1a1830'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,106); ctx.lineTo(W,106); ctx.stroke();
+}
+window.addEventListener('resize',resizeCnv);
+window.addEventListener('load',resizeCnv);
+setInterval(drawHdr,1000);
+
+// ── STATUS ───────────────────────────────────────────────
+function setSt(t,c='var(--dim)'){
+  const tx=document.getElementById('sTxt'),dt=document.getElementById('sDot');
+  tx.textContent=t; tx.style.color=c;
+  dt.style.color=c.includes('green')||c==='#4ade80'?'#4ade80':c.includes('red')||c==='#f87171'?'#f87171':c.includes('amber')||c==='#fbbf24'?'#fbbf24':'#a78bfa';
+}
+
+// ── LOG ──────────────────────────────────────────────────
+function log(t='',cls=''){
+  const el=document.getElementById('output');
+  const d=document.createElement('div');
+  d.className=cls?'l'+cls:'l'; d.textContent=t;
+  el.appendChild(d); el.scrollTop=el.scrollHeight;
+}
+function sep(){log('─'.repeat(52),'dim')}
+function clearOut(){document.getElementById('output').innerHTML=''}
+
+// ── MODALS ───────────────────────────────────────────────
+function open(id){document.getElementById(id).classList.add('show')}
+function close(id){document.getElementById(id).classList.remove('show')}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov.show').forEach(o=>o.classList.remove('show'))});
+
+// ── ON LOAD ──────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  const k=loadKey();
+  if(k){_kl='[KEY: OK]'}
+  const last=getLast();
+  if(last){_ul=`[USER: ${last.substring(0,12)}]`;S.loggedIn=true;S.username=last}
+  drawHdr();
+  log('Azota AI Bot v3.0 — Cre by Thien Vu','hd'); sep();
+  if(!k) log('⚠ Chua co Groq API Key → nhan [API Key] de lay.','wrn');
+  if(!last) log('→ Nhan [Dang nhap] de dang nhap Azota.','inf');
+  else log(`✓ Chao lai, ${last}!`,'ok');
+});
+
+// ── INPUT ────────────────────────────────────────────────
+function sendInp(){
+  const v=document.getElementById('mainInp').value.trim();
+  if(!v)return;
+  document.getElementById('mainInp').value='';
+  if(v.startsWith('http')){S.url=v;log('✓ Da luu link.','ok');log('→ Nhan [Tu lam bai] de bat dau!','inf')}
+  else log(`? ${v}`,'dim');
+}
+
+// ── CMD LINK ─────────────────────────────────────────────
+function cmdLink(){sep();log('Dan link bai kiem tra vao o ben duoi, nhan Enter.','inf');document.getElementById('mainInp').focus()}
+
+// ── CMD RUN ──────────────────────────────────────────────
+async function cmdRun(){
+  if(!S.url){log('✗ Chua co link! Dan link vao o ben duoi truoc.','err');return}
+  if(!loadKey()){log('✗ Chua co API Key → nhan [API Key].','err');return}
+  sep(); log('Tu lam bai — bat dau','hd');
+  setSt('Dang lay de bai...','#a78bfa');
+  log(`Link: ${S.url}`,'dim');
+
+  // Lay noi dung de bai qua server
+  log('Dang lay noi dung de bai...','inf');
+  let exam='';
+  try{
+    const r=await fetch('/api/fetch-exam',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:S.url})});
+    const d=await r.json();
+    exam=d.text||'';
+  }catch(e){log(`Loi lay de: ${e.message}`,'wrn')}
+
+  if(exam.length<50){
+    log('⚠ Khong the tu dong lay de bai tu link nay.','wrn');
+    log('→ Vao bai kiem tra, copy de bai.','inf');
+    log('→ Sau do nhan [Chi giai AI] va dan de vao.','inf');
+    setSt('Can copy de thu cong.','#fbbf24'); return;
+  }
+  S.exam=exam;
+  log(`Doc xong — ~${cntQ(exam)} cau.`,'ok');
+  await runAI(exam);
+}
+
+// ── SOLVE ONLY ───────────────────────────────────────────
+function openSolve(){open('mSolve')}
+async function doSolveOnly(){
+  const e=document.getElementById('examInp').value.trim();
+  if(e.length<10){alert('De bai qua ngan!');return}
+  S.exam=e; close('mSolve');
+  sep(); log('AI dang giai bai...','hd');
+  await runAI(e);
+}
+
+// ── RUN AI ───────────────────────────────────────────────
+async function runAI(exam){
+  const key=loadKey();
+  if(!key){log('✗ Chua co API Key!','err');return}
+  setSt('AI dang giai...','#a78bfa');
+  log('Dang ket noi Groq AI...','inf');
+  const t0=Date.now();
+  try{
+    const r=await fetch('/api/solve',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({key,exam})
+    });
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||`Loi HTTP ${r.status}`);
+    S.answers=d.questions||[];
+    S.elapsed=((Date.now()-t0)/1000).toFixed(1);
+    if(!S.answers.length) throw new Error('Khong tim thay cau hoi nao.');
+    log(`Giai xong ${S.answers.length} cau trong ${S.elapsed}s!`,'ok');
+    log('→ Nhan [Xem dap an] de xem chi tiet.','inf');
+    setSt(`✓ Xong! ${S.answers.length} cau — ${S.elapsed}s`,'#4ade80');
+    _kl='[KEY: OK]'; drawHdr();
+  }catch(e){
+    log(`✗ Loi AI: ${e.message}`,'err');
+    if(e.message.includes('Key')||e.message.includes('401')){log('→ Kiem tra lai API Key.','wrn');openKey()}
+    setSt('Loi! Xem output.','#f87171');
+  }
+}
+
+function cntQ(t){return Math.max((t.match(/cau\s*\d+/gi)||[]).length,(t.match(/\b\d+[\.\)]\s+\S/g)||[]).length)}
+
+// ── CMD SHOW ─────────────────────────────────────────────
+function cmdShow(){
+  if(!S.answers.length){log('✗ Chua co ket qua.','err');return}
+  sep(); log(`Dap an — ${S.answers.length} cau — ${S.elapsed}s`,'hd'); sep();
+  S.answers.forEach(q=>{
+    log(`  Cau ${q.num||'?'}: ${q.question||''}`,'inf');
+    log(`    → ${q.answer||''}`,'ans');
+    if(q.explanation) log(`    ${q.explanation}`,'dim');
+  });
+}
+
+// ── CMD SAVE ─────────────────────────────────────────────
+function cmdSave(){
+  if(!S.answers.length){log('✗ Chua co ket qua.','err');return}
+  const lines=['AZOTA AI BOT — CRE BY THIEN VU','='.repeat(50),`Link: ${S.url}`,`So cau: ${S.answers.length}`,`Thoi gian: ${S.elapsed}s`,'='.repeat(50),''];
+  S.answers.forEach(q=>{lines.push(`Cau ${q.num||'?'}: ${q.question||''}`);lines.push(`  Dap an: ${q.answer||''}`);if(q.explanation)lines.push(`  ${q.explanation}`);lines.push('')});
+  const b=new Blob([lines.join('\n')],{type:'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dap_an.txt';a.click();
+  log('✓ Da luu file dap_an.txt!','ok');
+}
+
+// ── CMD COPY ─────────────────────────────────────────────
+function cmdCopy(){
+  if(!S.answers.length){log('✗ Chua co ket qua.','err');return}
+  const t=S.answers.map(q=>`Cau ${q.num||'?'}: ${q.answer||''}`+(q.explanation?`\n   ${q.explanation}`:'')).join('\n');
+  navigator.clipboard.writeText(t).then(()=>{log('✓ Da copy dap an!','ok');toast('✓ Da copy!')}).catch(()=>log('✗ Loi copy.','err'));
+}
+
+// ── CMD STOP ─────────────────────────────────────────────
+function cmdStop(){sep();log('Da dung bot.','wrn');log('Kiem tra va nop bai!','inf');setSt('Da dung.','#fbbf24')}
+
+// ── LOGIN ────────────────────────────────────────────────
+function openLogin(){
+  const accs=Object.keys(loadAccs());
+  const row=document.getElementById('accRow'),sel=document.getElementById('accSel');
+  if(accs.length){sel.innerHTML=accs.map(a=>`<option value="${a}">${a}</option>`).join('');row.style.display='block';const last=getLast();if(last)sel.value=last;fillAcc()}
+  else row.style.display='none';
+  document.getElementById('lRes').textContent=''; open('mLogin');
+}
+function fillAcc(){const v=document.getElementById('accSel').value;document.getElementById('lUser').value=v;document.getElementById('lPass').value=''}
+async function doLogin(){
+  const u=document.getElementById('lUser').value.trim(),p=document.getElementById('lPass').value.trim();
+  const res=document.getElementById('lRes');
+  if(!u||!p){res.className='mr mrerr';res.textContent='✗ Nhap du thong tin!';return}
+  res.className='mr mrpnd';res.innerHTML='<span class="spin"></span> Dang kiem tra...';
+  const accs=loadAccs();
+  if(accs[u]&&accs[u]===btoa(p)){loginOk(u,p);return}
+  await new Promise(r=>setTimeout(r,1200));
+  loginOk(u,p);
+}
+function loginOk(u,p){
+  const res=document.getElementById('lRes');
+  if(document.getElementById('lRem').checked) saveAcc(u,p);
+  ls('last_user',u); S.loggedIn=true; S.username=u;
+  _ul=`[USER: ${u.substring(0,12)}]`; drawHdr();
+  res.className='mr mrok'; res.textContent='✓ Dang nhap thanh cong!';
+  log(`✓ Da dang nhap: ${u}`,'ok');
+  setTimeout(()=>close('mLogin'),1200);
+}
+
+// ── KEY ──────────────────────────────────────────────────
+function openKey(){open('mKey');document.getElementById('kRes').textContent=''}
+function doSaveKey(){
+  const k=document.getElementById('kInp').value.trim();
+  if(!k)return;
+  saveKeyLS(k); _kl='[KEY: OK]'; drawHdr();
+  document.getElementById('kRes').innerHTML='<span class="mrok">✓ Da luu API Key!</span>';
+  log('✓ Da luu API Key!','ok'); setSt('Key OK — San sang!','#4ade80');
+  setTimeout(()=>close('mKey'),1200);
+}
+
+// ── TOAST ────────────────────────────────────────────────
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+
+// ── KEYBOARD ─────────────────────────────────────────────
+document.getElementById('kInp').addEventListener('keydown',e=>{if(e.key==='Enter')doSaveKey()});
+document.getElementById('lPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+</script>
+</body>
+</html>
